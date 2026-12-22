@@ -1,0 +1,789 @@
+CodeXbase
+Master Plan v3
+Relic collectibles, core-loop-first build order and launch gates
+
+Stack: Django, Django REST Framework, React, PostgreSQL
+Project status: planning complete, build not started
+
+1. Purpose of This Version
+This version replaces earlier plans. The project has not been built yet, so every correction is made in the
+plan itself. Version 3 replaces anime character cards with original abstract Relics (crystals, runes, gears
+and scrolls), which removes the biggest legal risk and keeps the skill system and core loop unchanged.
+The product is only real once one server-controlled loop works and is proven by tests. That loop is the
+grader, the boss session, the Relic unlock and the skill engine. Nothing else (screens, payments, ads,
+extra languages) comes before it.
+
+2. The Product in One Paragraph
+CodeXbase teaches programming through short missions. Learners pass boss exams to earn original
+collectible Relics, which are abstract objects with no faces or characters. Each Relic gives a skill that helps
+in later lessons. An adaptive engine reads each learner's history in the Users, Questions, Topics and
+Progress tables and serves questions that match their current level. The target audience is beginners,
+bootcamp students and self-taught developers.
+
+3. Honest Current Status
+Item
+
+Status
+
+Idea, scope and risk analysis
+
+Complete
+
+Technology choice (Django + React + PostgreSQL)
+
+Decided
+
+Backend, database, admin
+
+Not started
+
+Core loop (grader, boss session, unlock, skills)
+
+Designed, not built, not tested
+
+Adaptive engine
+
+Designed, not built
+
+40 reviewed questions
+
+Not started
+
+3 original Relics
+
+1 concept (Storm Core); 2 to create; art style guide and
+name screening pending
+
+Real-user demand
+
+Untested
+
+CodeXbase - Master Plan v3
+
+Page 2
+
+4. Corrections Made to the Earlier Plan
+These are contradictions and weak points found during review, with the decision for each.
+Earlier plan
+
+Problem
+
+Corrected decision
+
+Flask backend
+
+You already know Django and
+React
+
+Django, DRF and React
+
+Anime characters and
+universes
+
+Copyright and trademark risk
+
+Abstract Relics (crystals, runes, gears, scrolls)
+with no faces or text; every Relic name is screened
+against existing games and trademarks, and art
+ownership is recorded before it goes live
+
+Boss exam = 3 fixed
+questions
+
+Answers get shared online
+
+Pool of 8 or more boss questions per Relic; 3
+chosen randomly each attempt
+
+Ads after 2 failed attempts
+
+Feels punishing for beginners
+
+Opt-in (rewarded) ads only; never forced after a
+failure
+
+First boss is very hard
+
+Beginners leave before the first
+Relic
+
+Tutorial boss at easy difficulty, still a real boss
+session, so the same fairness rules apply
+
+Pro skips ads and gets 1 CTF
+per day for free users plus a
+weekly free CTF
+
+Two free CTF paths confuse the
+rules
+
+One free CTF attempt per day; no extra weekly
+path
+
+Lesson count: 18-30 missions
+but 120+ lesson questions
+
+Numbers do not match
+
+About 24 missions per language; extra questions
+feed adaptive practice
+
+Question totals differ between
+text and table
+
+Unclear target
+
+About 970 questions long term; 40 for the MVP
+
+Skills usable anywhere
+
+Relics become farmable
+
+Skills work only in lessons and practice; disabled
+in boss exams and CTF
+
+Daily CTF gives Mythic Relics
+
+Would make some collectibles
+effectively paid
+
+Daily CTF gives XP, a title or a cosmetic only;
+Mythic Relics come only from the fixed CTF
+missions that everyone can attempt
+
+Pyodide in browser may grade
+code
+
+Client can fake results
+
+All Relic-affecting grading happens on the server
+
+Pro from payment success
+page
+
+Easy to fake
+
+Pro only from a verified payment webhook, with
+daily reconciliation
+
+Backend described as started
+
+Nothing is built yet
+
+Status corrected; build starts with the core loop
+
+Beta in week 11
+
+Too late to learn
+
+Beta begins as soon as the core loop and 40
+questions pass their gates
+
+CodeXbase - Master Plan v3
+
+Page 3
+
+5. Core Loop Specification (Build This First)
+Every step is controlled by the server. The browser only sends answers and displays results.
+Part
+
+Responsibility
+
+Rules
+
+Grader
+
+The only place answers are
+checked
+
+Normalizes quotes, spaces and case; accepts several valid
+answers per question; never returns the correct answer
+
+Boss session
+
+Creates and closes a boss
+attempt
+
+Server picks 3 questions from the pool; session is tied to the user,
+signed, time-limited (30 minutes) and usable once; failed or
+expired sessions cannot be reused
+
+Relic unlock service
+
+The only code allowed to
+give a Relic
+
+Requires a passed session owned by the same user; one Relic
+per user; every unlock is written to an audit log
+
+Skill engine
+
+Runs equipped Relic skills
+
+Learner must own the Relic; limited uses per mission; optional
+cooldown; only one skill active per mission; disabled in boss and
+CTF; actions are locked so double-clicks cannot bypass limits
+
+Failure feedback
+
+What the learner sees after
+a failed boss
+
+Only pass or fail, never which question was wrong, so answers
+cannot be probed
+
+6. Gate G0: Acceptance Tests for the Core Loop
+Nothing else is built, and no beta starts, until every item below passes as an automatic test.
+• Questions sent to the browser never include answers or solutions.
+• Passing all 3 boss questions unlocks the Relic exactly once and writes one audit entry.
+• One wrong answer out of three fails the boss and unlocks nothing.
+• A forged request that claims a pass, with no real session, is rejected and unlocks nothing.
+• Using another user's session or token is rejected.
+• Submitting the same boss session again after a pass is rejected.
+• An expired session cannot pass, even with correct answers.
+• Submitting answers for questions that are not in the session is rejected.
+• The unlock service refuses sessions that are not passed or belong to someone else.
+• A code scan test confirms no other part of the system can create a Relic.
+• Two simultaneous submissions unlock once (tested on PostgreSQL, not SQLite).
+• Skills fail when the Relic is not owned, uses are exhausted, the mission is a boss, or another skill was
+already used in that mission.
+• The admin panel cannot grant Relics by hand.
+
+CodeXbase - Master Plan v3
+
+Page 4
+
+7. Content Readiness Rules
+A question is ready for players only when it meets every point:
+• Has a topic, a difficulty (1-3), a type, a prompt, a correct answer, accepted alternative answers and a
+full solution.
+• Moves through the stages draft, in review, approved and published. Nobody reviews their own
+question.
+• Boss and CTF questions are solved by a second person before publishing.
+• Fill-in questions list at least two accepted answer variants.
+• Item statistics (pass rate, hint use, time) are checked after beta, and bad questions are retired.
+
+MVP content target
+Type
+
+Count
+
+Difficulty
+
+Lesson questions (8 missions)
+
+16
+
+1-2
+
+Tutorial boss pool
+
+8
+
+2
+
+Real boss pool
+
+8
+
+3
+
+Practice questions
+
+8
+
+1-3
+
+Total
+
+40
+
+A Relic is ready only when it has abstract art with no faces or text in the shared style, a name screened
+against existing games and trademarks, a rarity, a skill with a working skill handler and its own test, and a
+recorded record of art ownership and name screening.
+
+8. Adaptive Learning Feature
+Every answer is saved in the Progress table. For each topic the backend measures accuracy over the last
+10 answers and turns it into a level: under 50% is level 1, under 80% is level 2, otherwise level 3. It then
+picks lesson and practice questions in the same language, up to one level above the learner's level,
+skipping anything answered correctly in the last 3 days. Weaker topics are chosen more often. Boss and
+CTF questions can never appear here.
+
+CodeXbase - Master Plan v3
+
+Page 5
+
+9. Relics: The Collectible System
+Bosses award Relics: abstract objects such as crystals, runes, gears and scrolls, each with a skill
+attached. Relics have no faces, no characters and no text in the art, so the art is cheap to generate or
+commission and the legal risk is very low. The skill engine, boss pool, unlock rules and Gate G0 tests do
+not change.
+
+Relics per language
+Language
+
+Boss Relics
+
+Mythic (CTF)
+
+Legendary
+
+Total
+
+Python
+
+9
+
+3
+
+1
+
+13
+
+JavaScript
+
+7
+
+3
+
+1
+
+11
+
+SQL
+
+5
+
+2
+
+1
+
+8
+
+HTML/CSS
+
+5
+
+2
+
+1
+
+8
+
+All four
+
+26
+
+10
+
+4
+
+40
+
+Each boss unlocks exactly one Relic. Mythic Relics come from CTF missions. One Legendary Relic comes
+from the final secret boss. Each language gets its own original Realm (names to be screened). The counts
+follow the question budget: each boss needs a pool of about 8 questions.
+
+Example: the 9 Python Relics (placeholder names, to be screened)
+Relic
+
+Form
+
+Skill
+
+Tide Prism
+
+Blue crystal
+
+Highlights the correct path for 3 tiles
+
+Ember Gear
+
+Red gear
+
+Reveals the first line of code
+
+Echo Rune
+
+Gold rune
+
+Reveals the required loop count
+
+Veil Shard
+
+Violet shard
+
+Shows a variable's correct value
+
+Mist Lens
+
+Grey lens
+
+Reveals one if condition
+
+Bloom Seal
+
+Pink seal
+
+Reveals the ideal path
+
+Gale Coil
+
+Green coil
+
+Skips 1 failed attempt
+
+Serpent Glyph
+
+Dark glyph
+
+Highlights all collectibles
+
+Stone Scroll
+
+Stone scroll
+
+Reveals the full solution (once per day)
+
+The first MVP Relic, Storm Core, reveals the first line of the solution.
+
+Art and design rules
+• One shared shape language, one frame and one main color per Relic, so all 40 Relics look like a set.
+• No faces, characters or text inside the art; names, skills and rarity are drawn by the app.
+• Rarity shown by glow and frame, with a mystery back and a NEW badge in the collection.
+• Each Relic gets a short original lore line to add emotional attachment.
+• Screen every Relic name against existing games and trademarks before use.
+
+Trade-offs to test in beta
+• Lost fan hook: anime characters attracted an audience, so the beta must show whether collecting
+Relics motivates learners.
+
+CodeXbase - Master Plan v3
+
+Page 6
+
+• Less emotional attachment: objects tell fewer stories, so lore and rarity effects must carry more weight.
+• Database field names can stay the same; only the labels shown to users change, so Gate G0 is
+unaffected.
+
+CodeXbase - Master Plan v3
+
+Page 7
+
+10. CTF Arena (After the MVP)
+The CTF Arena comes in v2.0, after the beta. Each Mythic Relic has its own CTF mission with a pool of
+question variants, and each attempt serves one variant at random.
+Language
+
+CTF missions (Mythic Relics)
+
+CTF questions
+
+Python
+
+3
+
+about 24
+
+JavaScript
+
+3
+
+about 21
+
+SQL
+
+2
+
+20
+
+HTML/CSS
+
+2
+
+20
+
+All four
+
+10
+
+about 85
+
+Rule
+
+Free
+
+Pro
+
+Access the CTF tab
+
+Yes
+
+Yes
+
+Attempts per day
+
+1
+
+Unlimited
+
+Mythic Relic on first clear
+
+Yes
+
+Yes
+
+XP reward
+
++500
+
++500
+
+Daily CTF mission
+
+No (XP, title or cosmetic only)
+
+Yes (XP, title or cosmetic only)
+
+• An attempt is used on the first submission, not when the page opens.
+• The daily limit resets at midnight UTC and is enforced by the server.
+• Skills are disabled during CTF.
+• CTF questions are difficulty 3, multi-step, and solved by a second reviewer before publishing.
+
+CodeXbase - Master Plan v3
+
+Page 8
+
+11. Revised Build Order
+Week
+
+Focus
+
+Done when
+
+1
+
+Repository, staging, secrets, scope document, Relic bible (art style
+guide, names and skills for 3 Relics), question template and review
+workflow
+
+Scope and Relic bible signed off
+
+2
+
+Django models, register and login, admin review workflow
+
+Learner can register and an
+editor can review questions
+
+3
+
+Core loop: grader, boss session, unlock service, skill engine and all G0
+tests
+
+Gate G0 passes
+
+4
+
+Adaptive practice, 40 reviewed questions, tutorial boss, 3 Relics with
+skills
+
+Content readiness rules met
+
+5
+
+React mission board, player, boss screen, Relic collection, skill button
+
+Learner can play the full loop on
+staging
+
+6
+
+Beta with 15-20 learners; fix issues
+
+Beta metrics collected
+
+7
+
+Gate review: legal, security, content, retention
+
+All gates pass or work continues
+
+12. Launch Gates
+Gate
+
+Requirement
+
+G0 Core loop
+
+All acceptance tests in section 6 pass
+
+G1 Content
+
+Every boss question solved by a second person; all 40 questions published through review
+
+G2 Legal
+
+Relic art ownership confirmed, Relic names screened against existing games and trademarks,
+privacy policy, age rules (COPPA, GDPR, India DPDP) and terms ready; sign-off before paid
+Pro
+
+G3 Security
+
+Rate limits, CSRF, secure cookies, HTTPS, answers never exposed; sandbox test before any
+code execution feature
+
+G4 Payments
+
+Provider confirmed for your country; webhook replay test and reconciliation job pass
+
+G5 Retention
+
+Beta results meet targets in section 11
+
+G6 Operations
+
+Error tracking, health check, backup restore drill, cost limits
+
+13. Validating Demand
+Give the MVP to 15-20 beginners from classmates and coding or gaming communities.
+Metric
+
+Good sign
+
+Finish the tutorial boss
+
+70% or more
+
+Earn the first Relic
+
+50% or more
+
+Say collecting Relics motivates them
+
+Most respondents
+
+Return on day 2
+
+30% or more
+
+Would use again
+
+Most respondents
+
+• Boss completion low: make the first boss easier.
+• Day-2 return low: improve streaks and daily goals before adding content.
+
+CodeXbase - Master Plan v3
+
+Page 9
+
+• Little interest: stop early; the loop and content still show in a portfolio.
+
+CodeXbase - Master Plan v3
+
+Page 10
+
+14. Monetization (Corrected)
+Feature
+
+Free
+
+Pro ($4.99 per month)
+
+Ads
+
+Opt-in (rewarded) only
+
+None
+
+Hints per mission
+
+2 free, more via opt-in ad
+
+Unlimited
+
+CTF attempts per day
+
+1
+
+Unlimited
+
+Daily Mythic CTF
+
+No
+
+Yes
+
+Practice and analytics
+
+Basic
+
+Extended
+
+Relics and skills
+
+Earned only
+
+Earned only
+
+Relics and skills are never sold or tied to ads. Pro sells convenience, not progress. Pro status comes only
+from a verified payment webhook.
+
+15. Post-MVP Roadmap
+Phase
+
+Contents
+
+v1.5
+
+All 9 Python Relics, badges, cosmetics, payments and Pro
+
+v2.0
+
+CTF Arena, Mythic Relics, code sandbox, 300 Python questions
+
+v2.5
+
+JavaScript, SQL and HTML/CSS tracks, about 970 questions
+
+v3.0
+
+Endgame: final secret boss, certificate, Next Universe screen, Grand Master rank, daily and weekly
+challenges, seasons, projects, PWA
+
+16. Other Issues Handled in the Plan
+• Children and privacy: consent, data deletion and age rules.
+• Ad network approval is uncertain, so ad income is not counted on at launch.
+• Email verification, password reset and leaderboard abuse protection.
+• Mobile typing: offer tap-to-fill formats alongside code editing.
+• Accessibility: reduced-motion option and strong contrast on Relic glow effects.
+• Lost fan hook: anime characters attracted fans, so the beta must test whether Relics and their short
+lore motivate learners.
+• AI-generated art: check commercial terms and copyright strength before final use; commission final art
+if needed.
+• Solo-developer capacity: the frozen scope is the main protection, so any new feature must replace
+another.
+
+17. Definition of Done for the MVP
+• Gate G0 passes.
+• 40 reviewed questions and 3 original Relics with working skills are live.
+• A learner can register, finish lessons, pass the tutorial boss, earn a Relic and use its skill.
+• Adaptive practice serves questions that match the learner's level.
+• The product is deployed on a staging address and tested by at least 15 real learners.
+
+CodeXbase - Master Plan v3
+
+Page 11
+
+18. Immediate Next Actions
+• Write the scope document from this plan.
+• Finish the Relic bible with 3 Relics, the art style guide and the art source, and screen the names.
+• Create the question template and review workflow, then write the first 20 questions.
+• Begin the Django project and build toward Gate G0.
+
+CodeXbase - Master Plan v3
+
+Page 12
+
+

@@ -1,0 +1,8 @@
+{
+  "name": "CodeXbase",
+  "description": "Gamified coding learning platform with Python, SQL, HTML & CSS, and JavaScript lessons, Python Practice Lab, Final Tests, adaptive practice, and collectible 3D Relics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CodeXbase — Learn Coding Step by Step</title>
+    <meta name="description" content="Learn Python, SQL, HTML & CSS, and JavaScript through beginner-friendly lessons, fun puzzles, class leaderboards, and collectible 3D trophies." />
+    <meta property="og:title" content="CodeXbase — Learn Coding Step by Step" />
+    <meta property="og:description" content="Learn Python, SQL, HTML & CSS, and JavaScript through beginner-friendly lessons, fun puzzles, class leaderboards, and collectible 3D trophies." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('codexbase_theme_v2');
+          var isDark = stored !== 'light';
+          if (isDark) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          } else {
+            document.documentElement.style.colorScheme = 'light';
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="antialiased selection:bg-[#E11D48]/30 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
